@@ -6,7 +6,7 @@ I made this as a first-year uni student to practise Python and to learn how to u
 
 **[Try the live demo](https://ai-study-assistant-67.streamlit.app/)**
 
-The demo is on free hosting, so it may be asleep when you open it. If you see a "wake up" button, click it and wait a moment.
+The demo is on free hosting, so it may be asleep when you open it. If you see a "wake up" button, click it and wait a moment. Click **Show an example** if you just want to see what the output looks like.
 
 ![Screenshot](screenshots/app.png)
 
@@ -18,7 +18,9 @@ You can give it your notes in three ways:
 - **Upload a PDF**, such as slides or a textbook chapter
 - **Enter a web page link**, and the app fetches the article text
 
-It then shows a short summary of the key concepts and a set of flashcards (a question on one side and the answer on the other).
+It then shows a short summary of the key concepts and a set of flashcards (click a question to see its answer).
+
+There is also a **Show an example** button, which shows a saved set of flashcards straight away without using the API.
 
 ## Run it locally
 
@@ -39,7 +41,7 @@ GEMINI_API_KEY=your_key_here
 Then start the app:
 
 ```
-streamlit run app.py
+python -m streamlit run app.py
 ```
 
 ## Project structure
@@ -48,6 +50,7 @@ streamlit run app.py
 |---|---|
 | app.py | The Streamlit page: the three input tabs, the buttons, and showing the summary and flashcards |
 | generator.py | Connects to Gemini, sends the prompt and gets the answer back |
+| example.py | A saved example summary and flashcards for the "Show an example" button |
 | schema.py | Describes what the AI's answer should look like (a summary and a list of flashcards), using Pydantic |
 | utils.py | Helper functions for reading PDFs and getting the text from web pages |
 | .env | Holds the API key. Not included in the repo |
@@ -57,6 +60,9 @@ streamlit run app.py
 - The notes are sent to Gemini with a prompt asking for a summary and flashcards. I asked it to reply in JSON that matches the classes in `schema.py`, so the app can read the answer as Python objects instead of trying to pick apart plain text.
 - PDFs are read page by page with the `pypdf` library.
 - For web pages, the app downloads the page with `requests` and uses BeautifulSoup to remove scripts, menus and footers, leaving the article text.
+- It uses Gemini 3.5 Flash-Lite, a small and fast model, on a low thinking level. If that fails or is too slow, the app tries Gemini 3.1 Flash-Lite.
+- Results are remembered for an hour with `st.cache_data`, so using the same notes twice doesn't call the API again.
+- Each model gets 30 seconds to reply. If both fail, the app asks the user to try again later.
 - The API key is loaded from the `.env` file with `python-dotenv`, so it isn't written in the code.
 
 ## How the project developed
@@ -68,6 +74,7 @@ streamlit run app.py
    - Streamlit re-runs the whole script every time a button is clicked, which wiped my inputs. I fixed it by storing the text with `st.session_state`.
    - The three tabs were overwriting each other's input, so each tab now has its own button and handling code.
    - Very long texts (50,000 to 100,000+ characters, like long Wikipedia pages) made the API slow and sometimes return 503 errors. I added a 20,000 character limit with a warning to the user.
+5. **Making it faster and more reliable.** I started with Gemini 3.8 Flash, but on the free tier it often took over a minute or failed with 504 errors. I switched to a smaller model with a backup, added a time limit and caching, and added a saved example so people can see the output without waiting.
 
 ## Known issues and limitations
 
@@ -77,6 +84,7 @@ streamlit run app.py
 - Some web pages may not work, for example ones that block scripts or only load their content with JavaScript
 - It needs an internet connection and an API key, and the free API has usage limits
 - The live demo can be slow to load because of the free hosting
+- It uses the free Gemini tier, where Google may use what you enter to improve its products, so don't paste anything private
 
 ## Future plans
 
