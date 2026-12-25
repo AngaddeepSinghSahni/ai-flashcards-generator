@@ -25,7 +25,7 @@ It then shows a short summary of the key concepts and a set of flashcards (a que
 You need Python 3 (I used 3.14) and a Google Gemini API key.
 
 ```
-git clone https://github.com/AngaddeepSingh/ai-flashcards-generator.git
+git clone https://github.com/AngaddeepSinghSahni/ai-flashcards-generator.git
 cd ai-flashcards-generator
 pip install -r requirements.txt
 ```
